@@ -2,7 +2,7 @@
 
 **Read this first. Update it last.** This file is the shared memory between Claude, Codex and any other agent working here. It says where things stand right now. History of decisions lives in [docs/DECISIONS.md](docs/DECISIONS.md); the design lives in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md); the work split lives in [docs/PLAN.md](docs/PLAN.md).
 
-Last updated: 2026-11-14 by Claude (P10 prep review)
+Last updated: 2026-11-14 by Codex (P12 demo planning)
 
 ---
 
@@ -28,7 +28,7 @@ Status values: `not started` · `in progress` · `in review` · `done` · `block
 | P9 FE chat | done | Gemini 3.8 Flash / review Claude | part/p9-fe-chat | Merged (#10); markdown sanitized with DOMPurify by Claude |
 | P10 Deploy + ops | in progress | Gemini 3.8 Flash (prep) / review Claude | part/p10-deploy-prep | Prep merged: Docker image verified, render/vercel/keepalive staged; live deploy waits on user accounts |
 | P11 Review + QA | not started | — | — | |
-| P12 Docs + demo | not started | — | — | |
+| P12 Docs + demo | not started | ? | part/p12-demo-plan (proposal) | Asset plan and rehearsal script drafted; assets, live ingestion, recording and final docs remain |
 
 ## Waiting on the user
 
@@ -42,6 +42,8 @@ Status values: `not started` · `in progress` · `in review` · `done` · `block
 - [ ] Check Gemini key limits for `gemini-embedding-2` in AI Studio.
 
 ## Next steps
+
+P12 preparation: use `docs/demo-script.md` to choose and assemble a related asset set, then rehearse with the real providers. This is a proposal; P12 completion still waits on live deploy and QA.
 
 1. Merge #14 (chat state fixes from the first end-to-end run) after its review.
 2. P10 live deploy: the user creates the accounts and sets env on Render/Vercel/Cloudflare following `docs/DEPLOY.md`; then smoke test on the live URL.
@@ -67,6 +69,11 @@ P7: the provider is not interruptible mid-await, so a disconnect is noticed at t
 ---
 
 ## Session log
+
+### 2026-11-14 ? Codex ? P12 demo planning
+- Drafted `docs/demo-script.md` on isolated branch `part/p12-demo-plan`: eight proposed fictional launch assets, creation tools, NASA archive alternative, and a 3?5 minute rehearsal. No assets generated, downloaded, ingested, or recorded. No product decision adopted.
+- Checked the current MIME map, splitters, retrieval locations, attachment limits, and Google embedding documentation. Video embeddings ignore audio; current short-media citations identify whole pieces, not automatically localized moments.
+- Scope: P12 script plus required HANDOFF update. No application changes, PR, or end-to-end test. Next: select assets, assemble them, and validate each query against real sources after deployment.
 
 Newest at the top. One entry per working session. Keep each to a few lines: what was done, what's half-done, what the next agent must know.
 
