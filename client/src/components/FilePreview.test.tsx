@@ -105,6 +105,19 @@ describe('FilePreview', () => {
     expect(handleClose).toHaveBeenCalledTimes(1);
   });
 
+  it('mounts outside page layout constraints and restores focus after closing', () => {
+    const opener = document.createElement('button');
+    document.body.appendChild(opener);
+    opener.focus();
+    const { container, unmount } = render(<FilePreview file={mockImageFile} onClose={vi.fn()} />);
+    expect(container.querySelector('[role="dialog"]')).toBeNull();
+    expect(screen.getByRole('dialog').parentElement?.parentElement).toBe(document.body);
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Close preview' }));
+    unmount();
+    expect(document.activeElement).toBe(opener);
+    opener.remove();
+  });
+
   it('displays PDF page indicator and controls', async () => {
     const handleClose = vi.fn();
     render(<FilePreview file={mockPdfFile} initialPage={3} onClose={handleClose} />);
@@ -124,6 +137,24 @@ describe('FilePreview', () => {
 
     // Thumbnail toggle button exists
     expect(screen.getByTitle('Toggle thumbnails')).toBeDefined();
+  });
+
+  it('allows keyboard navigation from the header into video controls', async () => {
+    render(
+      <FilePreview
+        file={{ ...mockImageFile, modality: 'video', mimeType: 'video/mp4', name: 'portrait.mp4' }}
+        onClose={vi.fn()}
+      />,
+    );
+    const player = await screen.findByLabelText('Video player for portrait.mp4');
+    screen.getByRole('button', { name: 'Close preview' }).focus();
+    expect(fireEvent.keyDown(window, { key: 'Tab' })).toBe(true);
+    player.focus();
+    // Simulate the browser's focusable native media element in jsdom.
+    player.setAttribute('tabindex', '0');
+    player.focus();
+    expect(fireEvent.keyDown(window, { key: 'Tab' })).toBe(false);
+    expect(document.activeElement).toBe(screen.getByTitle('Download file'));
   });
 
   it('renders image viewer with zoom controls for image modality', async () => {

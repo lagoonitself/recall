@@ -20,6 +20,18 @@ export interface ComposerProps {
   disabled?: boolean;
 }
 
+function AttachmentThumbnail({ file }: { file: File }) {
+  const [url, setUrl] = useState<string>();
+
+  useEffect(() => {
+    const objectUrl = URL.createObjectURL(file);
+    setUrl(objectUrl);
+    return () => URL.revokeObjectURL(objectUrl);
+  }, [file]);
+
+  return url ? <img src={url} alt={file.name} className="composer-tile-thumb" /> : null;
+}
+
 export function Composer({ onSend, onStop, isStreaming = false, disabled = false }: ComposerProps) {
   const [text, setText] = useState('');
   const [files, setFiles] = useState<File[]>([]);
@@ -29,7 +41,6 @@ export function Composer({ onSend, onStop, isStreaming = false, disabled = false
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const dragCounterRef = useRef(0);
-  const objectUrlsRef = useRef<Map<File, string>>(new Map());
 
   // Auto-resize textarea
   useEffect(() => {
@@ -39,35 +50,6 @@ export function Composer({ onSend, onStop, isStreaming = false, disabled = false
       textareaRef.current.style.height = `${Math.min(Math.max(scrollHeight, 24), 180)}px`;
     }
   }, [text]);
-
-  // Manage object URLs for image thumbnails and revoke them properly
-  useEffect(() => {
-    const currentUrls = objectUrlsRef.current;
-    const currentFilesSet = new Set(files);
-
-    // Revoke removed files
-    for (const [file, url] of currentUrls.entries()) {
-      if (!currentFilesSet.has(file)) {
-        URL.revokeObjectURL(url);
-        currentUrls.delete(file);
-      }
-    }
-
-    // Create object URLs for new image files
-    for (const file of files) {
-      if (file.type.startsWith('image/') && !currentUrls.has(file)) {
-        currentUrls.set(file, URL.createObjectURL(file));
-      }
-    }
-
-    return () => {
-      // Clean up on unmount
-      for (const url of currentUrls.values()) {
-        URL.revokeObjectURL(url);
-      }
-      currentUrls.clear();
-    };
-  }, [files]);
 
   async function processAttachment(file: File): Promise<File> {
     const isHeic = /\.(heic|heif)$/i.test(file.name) || /image\/hei[cf]/i.test(file.type);
@@ -110,6 +92,7 @@ export function Composer({ onSend, onStop, isStreaming = false, disabled = false
   }
 
   async function handleAddFiles(newFileList: FileList | File[] | null) {
+    if (disabled || isStreaming) return;
     if (!newFileList || newFileList.length === 0) return;
     setError(null);
 
@@ -141,21 +124,11 @@ export function Composer({ onSend, onStop, isStreaming = false, disabled = false
   }
 
   function handleRemoveFile(index: number) {
-    setFiles((prev) => {
-      const target = prev[index];
-      if (target) {
-        const url = objectUrlsRef.current.get(target);
-        if (url) {
-          URL.revokeObjectURL(url);
-          objectUrlsRef.current.delete(target);
-        }
-      }
-      return prev.filter((_, i) => i !== index);
-    });
+    setFiles((prev) => prev.filter((_, i) => i !== index));
   }
 
   function handleKeyDown(e: KeyboardEvent<HTMLTextAreaElement>) {
-    if (e.key === 'Enter' && !e.shiftKey) {
+    if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
       e.preventDefault();
       handleSubmit();
     }
@@ -245,7 +218,6 @@ export function Composer({ onSend, onStop, isStreaming = false, disabled = false
           <div className="composer-attachments" role="list" aria-label="Attached files">
             {files.map((file, idx) => {
               const isImage = file.type.startsWith('image/');
-              const thumbUrl = objectUrlsRef.current.get(file);
               const Icon = getFileIcon(file);
 
               return (
@@ -255,8 +227,8 @@ export function Composer({ onSend, onStop, isStreaming = false, disabled = false
                   role="listitem"
                   title={`${file.name} (${formatFileSize(file.size)})`}
                 >
-                  {isImage && thumbUrl ? (
-                    <img src={thumbUrl} alt={file.name} className="composer-tile-thumb" />
+                  {isImage ? (
+                    <AttachmentThumbnail file={file} />
                   ) : (
                     <div className="composer-tile-file">
                       <Icon className="composer-tile-icon" strokeWidth={1.75} aria-hidden="true" />

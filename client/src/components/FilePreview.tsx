@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import type { File as LibraryFile } from '@app/shared';
 import {
   FileText,
@@ -168,7 +169,7 @@ export function FilePreview({ file, initialPage, onClose }: FilePreviewProps) {
 
       if (e.key === 'Tab' && modalRef.current) {
         const focusable = modalRef.current.querySelectorAll<HTMLElement>(
-          'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+          'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), video[controls], audio[controls], [tabindex]:not([tabindex="-1"])',
         );
         if (focusable.length === 0) return;
         const first = focusable[0];
@@ -303,7 +304,7 @@ export function FilePreview({ file, initialPage, onClose }: FilePreviewProps) {
       ? [`PDF`, `${totalPages} ${totalPages === 1 ? 'page' : 'pages'}`, sizeLabel].filter(Boolean).join(' · ')
       : [file.modality.toUpperCase(), sizeLabel].filter(Boolean).join(' · ');
 
-  return (
+  return createPortal(
     <div className="preview-backdrop" onClick={onClose} role="presentation">
       <div
         ref={modalRef}
@@ -559,6 +560,7 @@ export function FilePreview({ file, initialPage, onClose }: FilePreviewProps) {
           )}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

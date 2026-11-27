@@ -164,6 +164,11 @@
   color: var(--color-text-3);
 }
 
+/* The rounded composer supplies the focus indicator for its text field. */
+.composer-textarea:focus-visible {
+  outline: none;
+}
+
 /* Footer Row */
 .composer-footer {
   display: flex;

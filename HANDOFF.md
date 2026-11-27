@@ -2,13 +2,13 @@
 
 **Read this first. Update it last.** This file is the shared memory between Claude, Codex and any other agent working here. It says where things stand right now. History of decisions lives in [docs/DECISIONS.md](docs/DECISIONS.md); the design lives in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md); the work split lives in [docs/PLAN.md](docs/PLAN.md).
 
-Last updated: 2026-11-14 by Claude (P10 prep review)
+Last updated: 2026-11-14 by Codex (preview and composer bug fixes)
 
 ---
 
 ## Current state
 
-P0–P9 are done and merged. P10 deploy prep (Dockerfile, render.yaml, vercel.json, keep-alive Worker, docs/DEPLOY.md) is merged; the live deploy waits on the user's accounts. A first local end-to-end run (test DB, Gemini, real R2) passed.
+P0–P9 and the frontend redesign are merged, including chat fixes #14 and redesign #15. Production frontend: https://recall-labs.vercel.app. Backend: https://recall-api-vtwm.onrender.com. Both run main commit `8e0473e5c28f00a6a8688fd4836fcab26bf56cd4`. A production API smoke test passed upload, three-page PDF ingestion, full-document preview, citation mapping, tenant isolation and a streamed cited answer; temporary data was removed. P10 remains in progress for keep-alive verification, real Google sign-in and wider operations QA.
 
 ## Part status
 
@@ -26,29 +26,28 @@ Status values: `not started` · `in progress` · `in review` · `done` · `block
 | P7 Agent + chat API | done | Claude / review Gemini 3.8 Flash | part/p7-agent-chat | Loop, 3 tools, SSE, conversations, attachments, citation filter, persistence, rate limit; live Gemini check passed (D25) |
 | P8 FE library | done | GPT-6.1 Terra / review Claude | part/p8-fe-library | Google-only sign-in; MSW mocks in dev; file previews & modal complete |
 | P9 FE chat | done | Gemini 3.8 Flash / review Claude | part/p9-fe-chat | Merged (#10); markdown sanitized with DOMPurify by Claude |
-| P10 Deploy + ops | in progress | Gemini 3.8 Flash (prep) / review Claude | part/p10-deploy-prep | Prep merged: Docker image verified, render/vercel/keepalive staged; live deploy waits on user accounts |
-| P11 Review + QA | not started | — | — | |
+| P10 Deploy + ops | in progress | Gemini (prep), Claude / Codex (rollout review) | part/fe-redesign | Frontend + Render live at 8e0473e; production PDF/chat smoke passed; keep-alive, Google UI and video memory checks remain |
+| P11 Review + QA | in progress | Codex | part/p11-preview-composer-fixes | Preview/composer screenshot fixes and related regressions verified locally; broader QA remains |
 | P12 Docs + demo | not started | — | — | |
 
 ## Waiting on the user
 
-- [ ] Create a Neon project/branch and copy the **pooled connection string** (with `-pooler` in hostname and `?sslmode=require`).
-- [ ] Create Cloudflare R2 bucket `recall-files` and configure CORS policy allowing PUT/GET from Vercel domain and `http://localhost:5173` (see [docs/DEPLOY.md](docs/DEPLOY.md) §2).
-- [ ] Deploy backend to Render using `render.yaml` (free web service, Docker runtime), fill in environment variables from [docs/DEPLOY.md](docs/DEPLOY.md) §3.
-- [ ] Deploy frontend to Vercel (Root Directory: `client`, Build Command: `npm run build`, Output Directory: `dist`), set `VITE_API_URL` to Render backend URL (see [docs/DEPLOY.md](docs/DEPLOY.md) §4).
-- [ ] Configure Google OAuth 2.0 Web Client authorized JavaScript origins and redirect URIs for `http://localhost:5173` and Vercel domain; set `GOOGLE_CLIENT_ID` in Render (see [docs/DEPLOY.md](docs/DEPLOY.md) §5).
-- [ ] Deploy keepalive worker via `cf deploy` in `keepalive/` directory with `TARGET_URL` pointing to Render service (see [docs/DEPLOY.md](docs/DEPLOY.md) §6).
-- [ ] Execute smoke tests from [docs/DEPLOY.md](docs/DEPLOY.md) §7.
-- [ ] Check Gemini key limits for `gemini-embedding-2` in AI Studio.
+No account creation or deployment approval is needed for this rollout. Existing Render/Vercel/Neon/R2 configuration was reused. Render API access was supplied through a secure secret card, never committed or printed.
+
+- [ ] Complete a real Google sign-in in the production browser; the API smoke used a temporary test principal.
+- [ ] Confirm Gemini free-tier limits in AI Studio when preparing the larger demo collection.
 
 ## Next steps
 
-1. Merge #14 (chat state fixes from the first end-to-end run) after its review.
-2. P10 live deploy: the user creates the accounts and sets env on Render/Vercel/Cloudflare following `docs/DEPLOY.md`; then smoke test on the live URL.
-3. Not yet checked in a real browser: voice-note and photo questions, the real Google sign-in popup.
-4. Then P11 review/QA, P12 README + demo.
+0. Review and ship `part/p11-preview-composer-fixes`; changes are local, not deployed. Recheck the reported portrait video and composer focus in production after rollout.
+1. P11: signed-in browser QA of library/chat, full-document viewer, photo/file attachment picker, mobile and dark mode against production. Voice-note recording was intentionally removed.
+2. P10: verify the deployed keep-alive Worker/cron, cold-start behavior, and 80-second video memory use; see `docs/DEPLOY.md`.
+3. Investigate two local P4 integration failures: MiKTeX `pdftoppm` rejected a temporary PDF path; stale-job reclaim returned no job. Ingestion source was unchanged by this rollout and production PDF ingestion passed.
+4. P12 README/demo and the separate Apollo 13 research work can proceed against the live app.
 
 ## Known problems
+
+2026-11-14 rollout checks: `npm run typecheck`, `npm run lint`, `npm run format:check`, and `npm run build` passed. `npm test`: 141 passed, 2 failed, 1 skipped; failures are in unchanged P4 ingestion integration tests (Windows MiKTeX pdftoppm failure and stale-job claim). Client: 53 passed. Production three-page PDF ingestion and cited chat passed. Google sign-in popup and signed-in browser rendering still need a manual smoke test.
 
 P6 needs ffmpeg for audio attachments and pgvector 0.8+ for iterative scans. The small test fixture favored the scope index; HNSW use was confirmed with planner overrides, not production-size benchmarks.
 
@@ -67,6 +66,28 @@ P7: the provider is not interruptible mid-await, so a disconnect is noticed at t
 ---
 
 ## Session log
+
+### 2026-11-14 · Codex · Preview and composer bug fixes
+- P11 fixes in owning P8/P9 frontend files: portal the preview into `document.body`, use dynamic viewport height, constrain portrait video sizing, include native audio/video controls in keyboard focus trapping, and suppress the textarea's separate focus outline while retaining the composer focus ring.
+- Fixed related composer bugs: attachment thumbnails now render when their object URL is ready and release URLs on removal/unmount; Enter during IME composition no longer sends; disabled/streaming composers ignore dropped or pasted attachments.
+- Verification: `npm run test -w @app/client` = 58 passed; `npm run typecheck`, `npm run lint`, `npm run build -w @app/client`, targeted `npx prettier --check`, and `git diff --check` passed. An isolated agent-browser layout fixture using the real styles and a portrait-video poster passed containment/focus-style assertions at 1440×900 and 375×667. This was local layout QA, not authenticated production playback or a full E2E run. Existing PDF/HEIC bundle warnings remain.
+- Branch `part/p11-preview-composer-fixes`, no PR or deployment yet. Preserved the pre-existing `.gitignore` and HANDOFF edits. No shared API, backend, database or design-policy changes.
+
+### 2026-11-14 · Codex · Frontend redesign production rollout
+- Pushed `part/fe-redesign`, independently reviewed the Claude/Gemini changes, merged #14 into the redesign with conflict resolution, and merged [#15](https://github.com/lagoonitself/recall/pull/15) into main (`8e0473e`). The Gemini review delegate was cancelled; no replacement delegate was started.
+- Fixed a PDF document reload on page/zoom changes by stabilizing its callback; added PDF lifecycle and StrictMode chat regression tests; fixed test lint types, formatting and Google button width. Changes outside P10 scope: frontend fixes and formatting; original-file routes in `server/src/routes/{files,chunks}.ts` were inherited from the redesign. No migration or shared API-body changes.
+- Vercel production `dpl_9SGHHHVMri2B4oSmpBkhai4bPWfp` is Ready and https://recall-labs.vercel.app points to it. Render `dep-dbs30dk9v7es73beahm0` is live on the same commit; main auto-deploy is enabled, free plan. Backend CORS matches the frontend origin.
+- Commands/results: `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run build` passed; `npm test` = 141 passed / 2 failed / 1 skipped (P4 failures detailed above); `vercel inspect recall-labs.vercel.app` = production Ready. `node --input-type=module -e $smokeScript` used a temporary production test principal and 3-page PDF: upload, ingestion (3 pieces), full original (3 pages), R2 CORS, range GET 206, page-3 citation mapping, both cross-user 404 checks, and real Gemini streamed cited answer passed. Cleanup passed. Real Google OAuth/UI flow remains untested.
+- Rollback: Vercel previous ready deployment `recall-l5tsxcn79-anilreddy2569900-9635s-projects.vercel.app`; Render previous deployment `dep-dbs1ub49v7es73bfj7sg` (cc838a0). Original-file routes are additive. Preserve concurrent HANDOFF notes and the user's uncommitted .gitignore edit.
+
+### 2026-11-14 · Codex · Apollo 13 research prompt handoff
+- Read the referenced Multimodal Demo Assets thread and P12 context; supplied a standalone prompt for another research agent to source authentic Apollo 13 PDFs, images, text, audio and video, with provenance, excerpts, preparation instructions and demo questions.
+- Prompt only: no archival assets downloaded or verified, no implementation or design changes. P12 remains not started; next step is executing the research prompt and validating the resulting collection. Existing local edits preserved.
+
+### 2026-11-14 · Codex · Embedding model switch assessment
+- Read-only assessment of P3, embedding client/config, ingestion, retrieval and vector schema. Switching requires code changes and re-embedding existing chunks; modality support and dimensions determine migration scope.
+- No implementation or design decision made; part status and next steps unchanged. Existing frontend merge conflicts and .gitignore edits left untouched.
+
 
 Newest at the top. One entry per working session. Keep each to a few lines: what was done, what's half-done, what the next agent must know.
 
