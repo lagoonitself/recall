@@ -2,7 +2,7 @@
 
 **Read this first. Update it last.** This file is the shared memory between Claude, Codex and any other agent working here. It says where things stand right now. History of decisions lives in [docs/DECISIONS.md](docs/DECISIONS.md); the design lives in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md); the work split lives in [docs/PLAN.md](docs/PLAN.md).
 
-Last updated: 2026-11-14 by Claude (P10 prep review)
+Last updated: 2026-11-14 by Codex (Recall logo and favicon)
 
 ---
 
@@ -24,7 +24,7 @@ Status values: `not started` · `in progress` · `in review` · `done` · `block
 | P5 LLM provider | done | GPT-6.1 Terra / review Claude | part/p5b-llm-adapters | gemini, openrouter (free models), opencode (needs OpenCode Go) — D24 |
 | P6 Retrieval | done | GPT-6.1 Terra / review Claude | part/p6-retrieval | Hybrid vector + full-text with RRF; HNSW iterative scan |
 | P7 Agent + chat API | done | Claude / review Gemini 3.8 Flash | part/p7-agent-chat | Loop, 3 tools, SSE, conversations, attachments, citation filter, persistence, rate limit; live Gemini check passed (D25) |
-| P8 FE library | done | GPT-6.1 Terra / review Claude | part/p8-fe-library | Google-only sign-in; MSW mocks in dev; file previews & modal complete |
+| P8 FE library | done | GPT-6.1 Terra / review Claude; Codex (brand follow-up) | part/p8-brand-identity | Existing library complete; new logo and favicon ready for review |
 | P9 FE chat | done | Gemini 3.8 Flash / review Claude | part/p9-fe-chat | Merged (#10); markdown sanitized with DOMPurify by Claude |
 | P10 Deploy + ops | in progress | Gemini 3.8 Flash (prep) / review Claude | part/p10-deploy-prep | Prep merged: Docker image verified, render/vercel/keepalive staged; live deploy waits on user accounts |
 | P11 Review + QA | not started | — | — | |
@@ -42,6 +42,8 @@ Status values: `not started` · `in progress` · `in review` · `done` · `block
 - [ ] Check Gemini key limits for `gemini-embedding-2` in AI Studio.
 
 ## Next steps
+
+Brand follow-up: review and merge `part/p8-brand-identity`, then verify the logo and favicon on the next frontend deployment. This session did not deploy. The older deployment checklist below predates the live rollout recorded in the main working directory's uncommitted handoff.
 
 1. Merge #14 (chat state fixes from the first end-to-end run) after its review.
 2. P10 live deploy: the user creates the accounts and sets env on Render/Vercel/Cloudflare following `docs/DEPLOY.md`; then smoke test on the live URL.
@@ -67,6 +69,11 @@ P7: the provider is not interruptible mid-await, so a disconnect is noticed at t
 ---
 
 ## Session log
+
+### 2026-11-14 · Codex · Recall logo and favicon
+- Created a mint-and-ink vector R with a detached source fragment. One `RecallMark` component replaces the letter placeholder in the app header and both sign-in placements; the same SVG powers the favicon. Added 16/32/48 px ICO, opaque 180 px Apple touch icon, 512 px PNG export, and the Recall browser title.
+- Worked in `C:/dev/recall-brand`, branch `part/p8-brand-identity`, from `origin/main` (8e0473e). Outside the narrow P8 source scope: `client/index.html`, `client/public/*`, and required handoff/decision notes. No API, backend, database, dependency or deployment changes. Existing `.gitignore` and HANDOFF edits in the original worktree preserved.
+- Checks passed: `npm run build -w @app/client` (includes TypeScript), `npm test -w @app/client` (53 tests), targeted ESLint and Prettier, `git diff --check`; Pillow verified all ICO resolutions and touch-icon dimensions, and all four assets exist in `client/dist`. Inspected rasterized SVG at 16/24/32/48 px. No live browser test performed. Next: PR review and frontend rollout.
 
 Newest at the top. One entry per working session. Keep each to a few lines: what was done, what's half-done, what the next agent must know.
 

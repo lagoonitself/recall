@@ -28,6 +28,10 @@ A calm, precise research tool — think Linear / Notion / Readwise Reader, not a
 - **Accessibility**: real `<button>`s, visible focus, labels on inputs, `aria-live` for streaming/progress, dialogs trap focus and restore it on close, Escape closes, all text ≥ 4.5:1 contrast.
 - **Responsive**: works at 375px wide with no horizontal scroll.
 
+## Brand mark
+
+`client/public/recall-mark.svg` is the master logo: a paper R on an ink-green tile (`#1f3a2e`). Keep those colors fixed in light and dark mode so the mark matches the favicon. `RecallMark` renders it decoratively beside the Recall name or sign-in heading. The browser uses this same SVG, with a 16/32/48 px `favicon.ico` fallback; `apple-touch-icon.png` is the opaque 180 px touch icon and `recall-logo.png` is the 512 px export. Regenerate the raster exports from the SVG when changing the mark.
+
 ## Shared primitives (base.css — do not edit, just use)
 
 `.btn` + one of `.btn-primary | .btn-secondary | .btn-ghost | .btn-danger`, size `.btn-sm | .btn-lg`, `.btn-icon` for square icon buttons. `.input`. `.badge` + `.badge-success | -warning | -danger | -accent`. `.kbd`. `.spinner`. `.skeleton`. `.visually-hidden`. `.tabular`. `.font-serif`.

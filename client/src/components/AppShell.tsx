@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { NavLink, Link, Outlet } from 'react-router-dom';
 import { Library, MessageSquare, LogOut } from 'lucide-react';
 import { useAuth } from '../lib/auth';
+import { RecallMark } from './RecallMark';
 
 export function AppShell() {
   const { user, signOut } = useAuth();
@@ -36,7 +37,7 @@ export function AppShell() {
       <header className="topbar">
         <div className="topbar-left">
           <Link className="topbar-brand" to="/">
-            <span className="topbar-brand-mark">r</span>
+            <RecallMark />
             <span>Recall</span>
           </Link>
           <nav aria-label="Main navigation" className="topbar-nav">

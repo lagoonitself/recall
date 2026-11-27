@@ -2,6 +2,7 @@ import { Link, Navigate } from 'react-router-dom';
 import { Quote, Layers, Sparkles } from 'lucide-react';
 import { useAuth } from '../lib/auth';
 import { GoogleSignIn } from '../components/GoogleSignIn';
+import { RecallMark } from '../components/RecallMark';
 
 export function AuthPage({ mocking }: { mocking: boolean }) {
   const { user } = useAuth();
@@ -15,7 +16,7 @@ export function AuthPage({ mocking }: { mocking: boolean }) {
       <aside className="auth-aside">
         <div className="auth-aside-top">
           <Link to="/" className="topbar-brand">
-            <span className="topbar-brand-mark">r</span>
+            <RecallMark />
             <span>Recall</span>
           </Link>
         </div>
@@ -47,7 +48,7 @@ export function AuthPage({ mocking }: { mocking: boolean }) {
         <div className="auth-card">
           <div className="auth-card-header">
             <div className="auth-card-brand">
-              <span className="topbar-brand-mark">r</span>
+              <RecallMark />
             </div>
             <h2 className="auth-card-title">Sign in to Recall</h2>
             <p className="auth-card-subtitle">

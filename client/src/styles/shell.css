@@ -41,15 +41,8 @@
 .topbar-brand-mark {
   width: 24px;
   height: 24px;
-  border-radius: var(--radius-sm);
-  background: var(--color-accent);
-  color: var(--color-accent-fg);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 13px;
-  font-weight: var(--weight-semibold);
-  line-height: 1;
+  display: block;
+  flex-shrink: 0;
 }
 
 .topbar-nav {
@@ -325,6 +318,11 @@
 
 .auth-card-brand {
   margin-bottom: var(--space-2);
+}
+
+.auth-card-brand .topbar-brand-mark {
+  width: 40px;
+  height: 40px;
 }
 
 .auth-card-title {
